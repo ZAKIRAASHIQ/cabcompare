@@ -31,37 +31,19 @@ jobs:
       - name: Configure Android compile SDK
         run: |
           python3 - <<'EOF'
-          import re
           from pathlib import Path
 
-          gradle_files = [
-              Path("android/app/build.gradle"),
-              Path("android/app/build.gradle.kts"),
-          ]
+          p = Path("android/build.gradle.kts")
+          fix = '''subprojects {
+              afterEvaluate {
+                  extensions.findByName("android")?.withGroovyBuilder {
+                      setProperty("compileSdk", 36)
+                  }
+              }
+          }
 
-          updated = False
-          for gradle_file in gradle_files:
-              if not gradle_file.exists():
-                  continue
-
-              content = gradle_file.read_text()
-              if gradle_file.suffix == ".kts":
-                  content, count = re.subn(
-                      r"compileSdk\s*=\s*[^\n]+",
-                      "compileSdk = 36",
-                      content,
-                  )
-              else:
-                  content, count = re.subn(
-                      r"compileSdk(?:\s*=)?\s+[^\n]+",
-                      "compileSdk 36",
-                      content,
-                  )
-              updated = updated or count > 0
-              gradle_file.write_text(content)
-
-          if not updated:
-              raise RuntimeError("Could not find the Android compileSdk setting")
+          '''
+          p.write_text(fix + p.read_text())
           EOF
 
       - name: Add packages
