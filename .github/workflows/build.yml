@@ -28,6 +28,42 @@ jobs:
           cp -rn tmp_app/analysis_options.yaml ./analysis_options.yaml
           rm -rf tmp_app
 
+      - name: Configure Android compile SDK
+        run: |
+          python3 - <<'EOF'
+          import re
+          from pathlib import Path
+
+          gradle_files = [
+              Path("android/app/build.gradle"),
+              Path("android/app/build.gradle.kts"),
+          ]
+
+          updated = False
+          for gradle_file in gradle_files:
+              if not gradle_file.exists():
+                  continue
+
+              content = gradle_file.read_text()
+              if gradle_file.suffix == ".kts":
+                  content, count = re.subn(
+                      r"compileSdk\s*=\s*[^\n]+",
+                      "compileSdk = 35",
+                      content,
+                  )
+              else:
+                  content, count = re.subn(
+                      r"compileSdk(?:\s*=)?\s+[^\n]+",
+                      "compileSdk 35",
+                      content,
+                  )
+              updated = updated or count > 0
+              gradle_file.write_text(content)
+
+          if not updated:
+              raise RuntimeError("Could not find the Android compileSdk setting")
+          EOF
+
       - name: Add packages
         run: flutter pub add url_launcher geocoding:^3.0.0 shared_preferences
 
