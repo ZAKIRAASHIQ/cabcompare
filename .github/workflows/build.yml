@@ -48,13 +48,13 @@ jobs:
               if gradle_file.suffix == ".kts":
                   content, count = re.subn(
                       r"compileSdk\s*=\s*[^\n]+",
-                      "compileSdk = 35",
+                      "compileSdk = 36",
                       content,
                   )
               else:
                   content, count = re.subn(
                       r"compileSdk(?:\s*=)?\s+[^\n]+",
-                      "compileSdk 35",
+                      "compileSdk 36",
                       content,
                   )
               updated = updated or count > 0
