@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:geocoding/geocoding.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:url_launcher/url_launcher.dart';
+import 'place_field.dart';
 
 void main() => runApp(const CabCompareApp());
 
@@ -51,6 +52,7 @@ class _HomeScreenState extends State<HomeScreen> {
   Vehicle vehicle = Vehicle.cab;
   Set<String> chosenApps = {'uber', 'ola', 'rapido'};
   bool busy = false;
+  final picked = <String, Place>{};
 
   @override
   void initState() {
@@ -71,6 +73,8 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   Future<Place?> _lookup(String text) async {
+    final known = picked[text];
+    if (known != null) return known;
     try {
       final results = await locationFromAddress(text);
       if (results.isEmpty) return null;
@@ -148,22 +152,20 @@ class _HomeScreenState extends State<HomeScreen> {
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
-          TextField(
+          PlaceField(
             controller: pickupCtrl,
-            decoration: const InputDecoration(
-              labelText: 'Pickup',
-              prefixIcon: Icon(Icons.my_location),
-              border: OutlineInputBorder(),
-            ),
+            label: 'Pickup',
+            icon: Icons.my_location,
+            onPicked: (text, lat, lng) =>
+                picked[text.trim()] = Place(text.trim(), lat, lng),
           ),
           const SizedBox(height: 12),
-          TextField(
+          PlaceField(
             controller: dropCtrl,
-            decoration: const InputDecoration(
-              labelText: 'Drop',
-              prefixIcon: Icon(Icons.location_on),
-              border: OutlineInputBorder(),
-            ),
+            label: 'Drop',
+            icon: Icons.location_on,
+            onPicked: (text, lat, lng) =>
+                picked[text.trim()] = Place(text.trim(), lat, lng),
           ),
           const SizedBox(height: 20),
           const Text('Vehicle', style: TextStyle(fontWeight: FontWeight.bold)),
