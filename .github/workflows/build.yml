@@ -47,7 +47,7 @@ jobs:
           EOF
 
       - name: Add packages
-        run: flutter pub add url_launcher geocoding:^3.0.0 shared_preferences
+        run: flutter pub add url_launcher geocoding:^3.0.0 shared_preferences http
 
       - name: Add Android permissions
         run: |
@@ -71,7 +71,7 @@ jobs:
           EOF
 
       - run: flutter pub get
-      - run: flutter build apk --release
+      - run: flutter build apk --release --dart-define=PLACES_KEY=${{ secrets.PLACES_KEY }}
 
       - uses: actions/upload-artifact@v4
         with:
